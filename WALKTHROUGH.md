@@ -728,7 +728,7 @@ cat /dev/null > ~/.bash_history
 wc -l ~/.bash_history        # expect 0
 ```
 
-## 6.4 Image the SD card (from another machine, not live)
+## 6.4 BACKUP! Image the SD card (from another machine, not live)
 
 **Never image the card while the Pi is running off it**: a live,
 actively-writing filesystem produces a corrupt snapshot. Also don't park the TSDB
@@ -755,55 +755,4 @@ sudo dd if=/dev/sdX bs=4M status=progress | gzip -c > ~/pi4-dashboard-$(date +%Y
 That `.img.gz` is your restore point. If the card dies under 24/7 writes, reflash
 and you're back in minutes.
 
-## Done
-
-You now have a hardened, contained, always-on UniFi dashboard. Adapt the IPs,
-VLANs, and threat model to your own environment.
-
----
-
-# Appendix A: Diagnostic commands
-
-```bash
-# What is listening, and is it loopback? (LOCAL addr column is what matters)
-sudo ss -tlnp | grep -E '3000|9090|9130'
-
-# Prometheus target health (expect two "up")
-curl -s http://127.0.0.1:9090/api/v1/targets | grep -o '"health":"[^"]*"'
-
-# Raw metric names unpoller emits (source of truth)
-curl -s http://127.0.0.1:9130/metrics | grep -o '^unpoller_[a-z_]*' | sort -u
-
-# Single metric straight from Prometheus (no space after ?, quote the URL)
-curl -s 'http://127.0.0.1:9090/api/v1/query?query=unpoller_site_stations' | head -c 300
-
-# Grafana datasource inventory (note the uid)
-curl -s -u admin http://127.0.0.1:3000/api/datasources | grep -o '"\(name\|uid\|type\)":"[^"]*"'
-
-# Query THROUGH Grafana's proxy (proves Grafana<->Prometheus works)
-curl -s -u admin 'http://127.0.0.1:3000/api/datasources/proxy/uid/<UID>/api/v1/query?query=unpoller_site_stations' | head -c 300
-
-# Validate configs before restarting
-sudo promtool check config /etc/prometheus/prometheus.yml
-python3 -m json.tool /etc/chromium/policies/managed/kiosk.json
-
-# unpoller live logs
-sudo journalctl -u unpoller -f
-
-# Firewall containment test (from the Pi)
-curl -kI https://192.168.1.1                    # controller reachable
-ping -c 3 8.8.8.8                                # internet (updates)
-ping -c 3 -W 2 192.168.2.<other-host>            # MUST time out (lateral blocked)
-```
-
-Use `curl -u admin` **without** the password (curl prompts) to keep the Grafana
-password out of `~/.bash_history`.
-
-# Appendix B: Service / path reference
-
-| Component     | Service name               | Bind           | Config | Action taken |
-|---------------|----------------------------|----------------|--------|--------------|
-| Prometheus    | `prometheus`               | 127.0.0.1:9090 | `/etc/default/prometheus` (args), `/etc/prometheus/prometheus.yml` (scrape) | EDIT args / MERGE unpoller job |
-| unpoller      | `unpoller`                 | 127.0.0.1:9130 | `/etc/unpoller/up.conf` (chmod 600) | EDIT keys |
-| Grafana       | `grafana-server`           | 127.0.0.1:3000 | `/etc/grafana/grafana.ini`, `/etc/grafana/provisioning/...` | EDIT http_addr / CREATE datasource |
-| Kiosk         | `unifi-dash` (manual) | n/a (display)  | `/usr/local/bin/unifi-dash`, `/etc/chromium/policies/managed/kiosk.json` | CREATE both |
+## FIN
