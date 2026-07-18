@@ -5,7 +5,7 @@ An always-on dashboard showing your UniFi infra's health & network stats with ex
 
 ![physical](img/physical.jpg)
 
-## Visibility: You can see incredibly granular, overlayed metrics pulled from all your Ubiquiti gear. These are the dashboards I use, you can also create your own with any of the following data:
+### Visibility: You can see incredibly granular, overlayed metrics pulled from all your Ubiquiti gear. These are the dashboards I use, you can also create your own with any of the following data:
 
 #### USG / Gateway insights:
 Uptime, uplink latency, CPU/RAM usage, Load Average, WAN/LAN throughput, WAN/LAN packets sent/s, WAN/LAN packets dropped/s.
