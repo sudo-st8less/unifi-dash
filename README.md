@@ -1,5 +1,5 @@
 # UniFi-Dash: Secure UniFi Network Dashboard for Raspberry Pi.
-in it's current state, this is a walkthrough.
+### Monitor The Situation, Harder Than Ever Before. ***(in it's current state, this is a walkthrough)***
 
 An always-on dashboard showing your UniFi infra's health & network stats with extreme granularity, running on a Raspberry Pi 4 (2gb RAM). Hardened Pi uses UniFi API to pull stats safely from a read-only account without auto-logout. Strict security controls make it a hard box to pop/pivot by a threat actor.
 
@@ -28,7 +28,7 @@ All clients connected can be organized by MAC, IP, Vlan, Name, Channel, Radio, A
 - locked creds: the gateway/controller creds live in a config file restricted to root and chmod 600.
 - hardened kiosk browser: a root-owned Chromium managed policy blocks traffic from leaving the dashboard and restricts downloads, sign-in, dev tools + extensions. This can be turned off.
 - Host Firewall: on the Pi, ufw enforces default-deny inbound as a layer behind the loopback binds.
-- Gateway Firewall: Off-box fw policy scoped to the Pi's IP allows only controller/DNS/NTP/updates and blocks all lateral movement.
+- Gateway Firewall: Off-box fw policy scoped to the Pi's IP allows only controller/DNS/NTP/updates, making lateral movement tough.
 - Supply-chain hygiene: everything installs from signed, apt-tracked repos so patches land automatically via unattended-upgrades.
 
 ![img2](img/2.png)
@@ -37,10 +37,10 @@ All clients connected can be organized by MAC, IP, Vlan, Name, Channel, Radio, A
 
 ## This Build Uses:
 
-- Grafana for dashboard GUI
-- Prometheus for Database
+- Grafana for dashboard GUI, database queries
+- Prometheus for DB
 - Unpoller for hitting UniFi API w/ a read-only account
-- Chromium for security-focused kiosk
+- hardened chromium for kiosk mode
 
 ## Hardware
 
